@@ -1,0 +1,655 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI提示词工具箱</title>
+    <style>
+        :root {
+            --primary: #4f46e5;
+            --primary-hover: #4338ca;
+            --bg: #f9fafb;
+            --card-bg: #ffffff;
+            --text: #1f2937;
+            --text-light: #6b7280;
+            --border: #e5e7eb;
+            --success: #10b981;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.6;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        header {
+            text-align: center;
+            padding: 40px 0;
+        }
+        
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            background: linear-gradient(135deg, var(--primary), #8b5cf6);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        
+        .subtitle {
+            color: var(--text-light);
+            font-size: 1.1rem;
+        }
+        
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+        }
+        
+        .tab {
+            padding: 10px 20px;
+            border: none;
+            background: var(--card-bg);
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: all 0.2s;
+            border: 1px solid var(--border);
+        }
+        
+        .tab.active {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+        }
+        
+        .tab:hover:not(.active) {
+            border-color: var(--primary);
+        }
+        
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 20px;
+        }
+        
+        .card {
+            background: var(--card-bg);
+            border-radius: 12px;
+            padding: 20px;
+            border: 1px solid var(--border);
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        .card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            border-color: var(--primary);
+        }
+        
+        .card h3 {
+            margin-bottom: 10px;
+            color: var(--primary);
+        }
+        
+        .card p {
+            color: var(--text-light);
+            font-size: 0.9rem;
+        }
+        
+        .card .tag {
+            display: inline-block;
+            background: #e0e7ff;
+            color: var(--primary);
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            margin-top: 10px;
+        }
+        
+        .panel {
+            display: none;
+            background: var(--card-bg);
+            border-radius: 12px;
+            padding: 30px;
+            border: 1px solid var(--border);
+        }
+        
+        .panel.active {
+            display: block;
+        }
+        
+        textarea {
+            width: 100%;
+            min-height: 150px;
+            padding: 15px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            font-size: 1rem;
+            font-family: inherit;
+            resize: vertical;
+            margin-bottom: 15px;
+        }
+        
+        textarea:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+        
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background: var(--primary-hover);
+        }
+        
+        .output {
+            margin-top: 20px;
+            padding: 20px;
+            background: #f3f4f6;
+            border-radius: 8px;
+            white-space: pre-wrap;
+            display: none;
+        }
+        
+        .output.show {
+            display: block;
+        }
+        
+        .copy-btn {
+            float: right;
+            padding: 6px 12px;
+            font-size: 0.9rem;
+            background: var(--success);
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+        
+        footer {
+            text-align: center;
+            padding: 40px;
+            color: var(--text-light);
+        }
+        
+        .category-title {
+            font-size: 1.2rem;
+            margin: 30px 0 15px;
+            color: var(--text);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🤖 AI提示词工具箱</h1>
+            <p class="subtitle">快速生成高质量提示词，提升AI使用效率</p>
+        </header>
+        
+        <div class="tabs">
+            <button class="tab active" data-tab="templates">📚 提示词模板</button>
+            <button class="tab" data-tab="optimizer">✨ 提示词优化</button>
+            <button class="tab" data-tab="generator">🎯 场景生成器</button>
+            <button class="tab" data-tab="custom">💡 定制服务</button>
+        </div>
+        
+        <!-- 模板面板 -->
+        <div id="templates" class="panel active">
+            <h2 class="category-title">📝 写作辅助</h2>
+            <div class="grid">
+                <div class="card" onclick="useTemplate('文章续写')">
+                    <h3>文章续写</h3>
+                    <p>根据给定内容，智能续写文章段落</p>
+                    <span class="tag">写作</span>
+                </div>
+                <div class="card" onclick="useTemplate('摘要提炼')">
+                    <h3>摘要提炼</h3>
+                    <p>从长文本中提取关键信息生成摘要</p>
+                    <span class="tag">写作</span>
+                </div>
+                <div class="card" onclick="useTemplate('风格改写')">
+                    <h3>风格改写</h3>
+                    <p>将文本改写成不同风格（正式/活泼/专业）</p>
+                    <span class="tag">写作</span>
+                </div>
+            </div>
+            
+            <h2 class="category-title">💻 代码开发</h2>
+            <div class="grid">
+                <div class="card" onclick="useTemplate('代码解释')">
+                    <h3>代码解释</h3>
+                    <p>详细解释代码功能和逻辑</p>
+                    <span class="tag">开发</span>
+                </div>
+                <div class="card" onclick="useTemplate('代码审查')">
+                    <h3>代码审查</h3>
+                    <p>分析代码问题并提供优化建议</p>
+                    <span class="tag">开发</span>
+                </div>
+                <div class="card" onclick="useTemplate('Bug修复')">
+                    <h3>Bug修复</h3>
+                    <p>分析错误信息并提供修复方案</p>
+                    <span class="tag">开发</span>
+                </div>
+            </div>
+            
+            <h2 class="category-title">📊 数据分析</h2>
+            <div class="grid">
+                <div class="card" onclick="useTemplate('数据可视化')">
+                    <h3>数据可视化建议</h3>
+                    <p>根据数据特点推荐最佳可视化方案</p>
+                    <span class="tag">分析</span>
+                </div>
+                <div class="card" onclick="useTemplate('统计分析')">
+                    <h3>统计分析解读</h3>
+                    <p>解读统计结果并提供业务建议</p>
+                    <span class="tag">分析</span>
+                </div>
+            </div>
+            
+            <h2 class="category-title">📢 营销文案</h2>
+            <div class="grid">
+                <div class="card" onclick="useTemplate('产品文案')">
+                    <h3>产品文案</h3>
+                    <p>生成吸引人的产品描述和卖点</p>
+                    <span class="tag">营销</span>
+                </div>
+                <div class="card" onclick="useTemplate('社交媒体')">
+                    <h3>社交媒体文案</h3>
+                    <p>生成小红书、微博等平台的爆款文案</p>
+                    <span class="tag">营销</span>
+                </div>
+                <div class="card" onclick="useTemplate('广告语')">
+                    <h3>广告语Slogan</h3>
+                    <p>创作有记忆点的品牌广告语</p>
+                    <span class="tag">营销</span>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 优化面板 -->
+        <div id="optimizer" class="panel">
+            <h2>✨ 提示词优化器</h2>
+            <p style="color: var(--text-light); margin-bottom: 20px;">输入您的原始提示词，AI将帮您优化使其效果更好</p>
+            <textarea id="optimizerInput" placeholder="请输入您想要优化的提示词..."></textarea>
+            <button class="btn btn-primary" onclick="optimizePrompt()">开始优化</button>
+            <div id="optimizerOutput" class="output">
+                <button class="copy-btn" onclick="copyOutput()">复制</button>
+                <div id="optimizerResult"></div>
+            </div>
+        </div>
+        
+        <!-- 生成器面板 -->
+        <div id="generator" class="panel">
+            <h2>🎯 场景提示词生成器</h2>
+            <p style="color: var(--text-light); margin-bottom: 20px;">选择您的使用场景，快速生成针对性提示词</p>
+            
+            <div style="margin-bottom: 20px;">
+                <label style="display: block; margin-bottom: 8px; font-weight: 500;">选择场景类型：</label>
+                <select id="sceneType" style="width: 100%; padding: 12px; border: 1px solid var(--border); border-radius: 8px; font-size: 1rem;">
+                    <option value="">-- 请选择场景 --</option>
+                    <option value="writing">✍️ 写作创作</option>
+                    <option value="coding">💻 编程开发</option>
+                    <option value="analysis">📊 数据分析</option>
+                    <option value="marketing">📢 营销推广</option>
+                    <option value="learning">📚 学习教育</option>
+                    <option value="life">🏠 生活助手</option>
+                </select>
+            </div>
+            
+            <div style="margin-bottom: 20px;">
+                <label style="display: block; margin-bottom: 8px; font-weight: 500;">具体需求描述：</label>
+                <textarea id="sceneDesc" placeholder="描述您的具体需求，例如：帮我写一封求职邮件..."></textarea>
+            </div>
+            
+            <button class="btn btn-primary" onclick="generatePrompt()">生成提示词</button>
+            <div id="generatorOutput" class="output">
+                <button class="copy-btn" onclick="copyOutput()">复制</button>
+                <div id="generatorResult"></div>
+            </div>
+        </div>
+        
+        <!-- 定制服务面板 -->
+        <div id="custom" class="panel">
+            <h2>💡 定制提示词服务</h2>
+            <p style="color: var(--text-light); margin-bottom: 20px;">
+                提供专业的一对一提示词定制服务，适用于企业级应用、自动化工作流等场景
+            </p>
+            
+            <div style="background: #f3f4f6; padding: 20px; border-radius: 8px; margin-bottom: 20px;">
+                <h3 style="margin-bottom: 15px;">📋 服务内容</h3>
+                <ul style="margin-left: 20px; color: var(--text-light);">
+                    <li>针对特定场景的提示词设计</li>
+                    <li>提示词测试和优化</li>
+                    <li>使用文档和示例</li>
+                    <li>永久售后咨询</li>
+                </ul>
+            </div>
+            
+            <div style="background: #eff6ff; padding: 20px; border-radius: 8px; margin-bottom: 20px; border-left: 4px solid var(--primary);">
+                <h3 style="margin-bottom: 15px;">💰 价格体系</h3>
+                <p><strong>基础版：</strong> 99元/个 - 单场景提示词定制</p>
+                <p><strong>专业版：</strong> 299元/个 - 复杂场景+优化迭代</p>
+                <p><strong>企业版：</strong> 999元起 - 批量定制+培训</p>
+            </div>
+            
+            <p style="color: var(--text-light);">
+                📮 联系定制服务请添加微信：AI_Tools_Helper<br>
+                或发送邮件至：prompt.service@example.com
+            </p>
+        </div>
+        
+        <footer>
+            <p>🤖 AI提示词工具箱 | 让AI更懂你</p>
+            <p style="font-size: 0.9rem; margin-top: 10px;">提示词模板持续更新中...</p>
+        </footer>
+    </div>
+    
+    <script>
+        // Tab切换
+        document.querySelectorAll('.tab').forEach(tab => {
+            tab.addEventListener('click', () => {
+                document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+                document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+                tab.classList.add('active');
+                document.getElementById(tab.dataset.tab).classList.add('active');
+            });
+        });
+        
+        // 提示词模板库
+        const templates = {
+            '文章续写': `请帮我续写以下文章，要求：
+1. 保持与原文相同的风格和语气
+2. 内容连贯自然
+3. 字数约300-500字
+
+原文内容：
+{{content}}
+
+请直接输出续写内容，不需要额外说明。`,
+            
+            '摘要提炼': `请从以下文本中提取关键信息，生成简洁的摘要：
+1. 核心观点（1-2句话）
+2. 关键要点（3-5个）
+3. 总结陈述（1句话）
+
+原文：
+{{content}}
+
+请按以下格式输出：
+【核心观点】
+【关键要点】
+• 
+• 
+• 
+【总结】`,
+            
+            '风格改写': `请将以下文本改写成{{style}}风格：
+
+原文：
+{{content}}
+
+要求：
+- 保持原意不变
+- 调整表达方式和语气
+- 适合{{target_audience}}
+
+请直接输出改写后的内容。`,
+            
+            '代码解释': `请详细解释以下代码的功能和逻辑：
+
+```{{language}}
+{{code}}
+```
+
+请按以下格式分析：
+1. 代码整体功能
+2. 核心逻辑说明
+3. 关键变量/函数作用
+4. 可能的改进建议`,
+            
+            '代码审查': `请对以下代码进行审查，指出问题和优化建议：
+
+```{{language}}
+{{code}}
+```
+
+请分析：
+1. 潜在Bug
+2. 性能问题
+3. 安全风险
+4. 代码规范
+5. 改进建议`,
+            
+            'Bug修复': `请分析以下错误信息并提供修复方案：
+
+错误信息：
+{{error}}
+
+相关代码：
+```{{language}}
+{{code}}
+```
+
+请提供：
+1. 错误原因分析
+2. 修复方案
+3. 预防建议`,
+            
+            '数据可视化': `请根据以下数据特点，推荐最佳可视化方案：
+
+数据描述：{{data_desc}}
+数据量：{{data_count}}
+数据类型：{{data_type}}
+
+请建议：
+1. 推荐的图表类型
+2. 需要注意的展示要点
+3. 可能的交互设计`,
+            
+            '统计分析': `请解读以下统计分析结果：
+
+统计数据：
+{{stats}}
+
+背景：{{context}}
+
+请提供：
+1. 结果解读
+2. 业务意义
+3. 行动建议`,
+            
+            '产品文案': `请为以下产品生成吸引人的文案：
+
+产品名称：{{product_name}}
+产品特点：{{features}}
+目标用户：{{target}}
+
+要求：
+- 突出卖点
+- 打动目标用户
+- 语言简练有力`,
+            
+            '社交媒体': `请生成适合{{platform}}的爆款文案：
+
+产品/内容：{{content}}
+特点：{{features}}
+目标：{{goal}}
+
+要求：
+-{{platform}}风格
+- 带话题标签
+- 引发互动`,
+            
+            '广告语': `请为品牌创作广告语Slogan：
+
+品牌名：{{brand_name}}
+品牌定位：{{positioning}}
+核心价值：{{value}}
+
+要求：
+- 简洁有力
+- 易记易传
+- 体现品牌特色`
+        };
+        
+        function useTemplate(name) {
+            const template = templates[name];
+            if (template) {
+                document.querySelector('[data-tab="generator"]').click();
+                document.getElementById('sceneType').value = 'writing';
+                document.getElementById('sceneDesc').value = `请使用"${name}"模板：\n\n${template}`;
+            }
+        }
+        
+        function optimizePrompt() {
+            const input = document.getElementById('optimizerInput').value;
+            if (!input) {
+                alert('请输入要优化的提示词');
+                return;
+            }
+            
+            const optimized = `【优化后的提示词】
+
+${input}
+
+---
+
+【优化建议】
+
+1. **明确角色**：建议添加角色定义，如"你是一位专业的XX"
+2. **结构化输出**：建议指定输出格式，如使用markdown列表
+3. **限定范围**：可以添加背景信息帮助AI更好理解
+4. **示例引导**：添加输入输出示例，效果更稳定
+
+---
+
+【推荐使用的优化版本】
+
+你是一位[角色]。请根据以下要求完成任务：
+
+任务：${input}
+
+要求：
+1. [具体要求1]
+2. [具体要求2]
+3. 输出格式：[指定格式]`;
+
+            document.getElementById('optimizerResult').textContent = optimized;
+            document.getElementById('optimizerOutput').classList.add('show');
+        }
+        
+        function generatePrompt() {
+            const sceneType = document.getElementById('sceneType').value;
+            const sceneDesc = document.getElementById('sceneDesc').value;
+            
+            if (!sceneType || !sceneDesc) {
+                alert('请选择场景类型并描述您的需求');
+                return;
+            }
+            
+            const sceneTemplates = {
+                'writing': `你是一位专业的文案作家。请根据用户需求创作高质量内容。
+
+用户需求：${sceneDesc}
+
+要求：
+1. 明确文章类型和风格
+2. 结构清晰，逻辑连贯
+3. 语言生动有感染力
+4. 输出完整的文章内容`,
+                
+                'coding': `你是一位经验丰富的{{language}}开发工程师。请帮助用户解决编程问题。
+
+用户需求：${sceneDesc}
+
+要求：
+1. 提供清晰的技术方案
+2. 附带完整代码示例
+3. 解释核心实现逻辑
+4. 考虑边界情况和性能`,
+                
+                'analysis': `你是一位数据分析师。请帮助用户分析数据并提供洞察。
+
+用户需求：${sceneDesc}
+
+要求：
+1. 清晰的数据解读
+2. 可视化建议（如适用）
+3. 业务建议和行动点
+4. 注意数据局限性`,
+                
+                'marketing': `你是一位营销专家。请为用户制定营销内容策略。
+
+用户需求：${sceneDesc}
+
+要求：
+1. 吸引目标用户的内容策略
+2. 具体可执行的文案
+3. 有效的营销建议
+4. 效果追踪建议`,
+                
+                'learning': `你是一位教育专家。请帮助用户学习和理解知识。
+
+用户需求：${sceneDesc}
+
+要求：
+1. 易于理解的教学方式
+2. 具体的例子和练习
+3. 学习路径建议
+4. 检查理解的问题`,
+                
+                'life': `你是一位生活助手。请帮助用户解决日常生活问题。
+
+用户需求：${sceneDesc}
+
+要求：
+1. 实用可行的建议
+2. 考虑用户实际情况
+3. 步骤清晰明了
+4. 保持友好亲切的语气`
+            };
+            
+            document.getElementById('generatorResult').textContent = sceneTemplates[sceneType];
+            document.getElementById('generatorOutput').classList.add('show');
+        }
+        
+        function copyOutput() {
+            const outputDiv = document.querySelector('.output.show');
+            if (outputDiv) {
+                const text = outputDiv.querySelector('div').textContent;
+                navigator.clipboard.writeText(text).then(() => {
+                    alert('复制成功！');
+                });
+            }
+        }
+    </script>
+</body>
+</html>
