@@ -22,11 +22,19 @@
 5. 点击 "Deploy" 部署
 6. 获取部署后的 URL
 
-### 3. 注册爱发电 (变现必需)
+### 3. 注册打赏平台 (变现必需)
+
+**方案 A - 爱发电 (中国)**
 1. 访问 https://afdian.net
 2. 使用中国手机号注册
-3. 创建个人主页，获取你的爱发电链接 (如: https://afdian.net/@yourname)
-4. 设置打赏金额和说明
+3. 创建个人主页，获取你的爱发电链接
+
+**方案 B - Buy Me a Coffee (国际)**
+1. 访问 https://buymeacoffee.com
+2. 使用邮箱注册
+3. 创建主页，获取链接 (如: https://buymeacoffee.com/yourname)
+
+*(注意：当前环境无法访问 afdian.net，建议先使用 Buy Me a Coffee)*
 
 ## 完成后请告诉我
 注册完成后，请告诉我以下信息：
